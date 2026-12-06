@@ -1,4 +1,4 @@
-from .embedding_layer import EmbeddingLayer, OneHotEncoding
+from .embedding_layer import EmbeddingLayer, OneHotEncoding, PeriodicEmbedding
 from .mamba_arch import LearnableFeatureInteraction, Mamba, MambaBlock, ResidualBlock
 from .mlp_utils import Linear_block, Linear_skip_block, MLP
 from .pooling_layers import ResidualGatedAttentionPooling
@@ -14,6 +14,7 @@ from .normalization_layers import (
 __all__ = [
     "EmbeddingLayer",
     "OneHotEncoding",
+    "PeriodicEmbedding",
     "LearnableFeatureInteraction",
     "Mamba",
     "MambaBlock",

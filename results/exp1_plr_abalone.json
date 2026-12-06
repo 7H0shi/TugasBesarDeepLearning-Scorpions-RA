@@ -1,0 +1,304 @@
+{
+  "experiment": "exp1_learnable_periodic_embedding_plr",
+  "dataset": "abalone",
+  "paper_target_mse_mean": 0.452,
+  "paper_target_mse_std": 0.043,
+  "device": "cuda",
+  "seed": 42,
+  "numerical_preprocessing": "normalization",
+  "numerical_embedding_type": "plr",
+  "plr_n_frequencies": 32,
+  "plr_sigma": 0.1,
+  "batch_size": 128,
+  "max_epochs": 200,
+  "patience": 15,
+  "mean_test_mse": 0.4280394585172287,
+  "std_test_mse": 0.06295452412277104,
+  "mean_trainable_params": 332641,
+  "avg_epoch_sec": 3.261409116328653,
+  "comparison_with_baseline": {
+    "baseline_json": "results\\baseline_abalone.json",
+    "folds_compared": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "baseline_mean_test_mse": 0.4578992287046953,
+    "plr_mean_test_mse": 0.4280394585172287,
+    "mean_delta_mse_plr_minus_baseline": -0.02985977018746667,
+    "std_delta_mse": 0.013155427582355866,
+    "paired_t_test_pvalue": 0.010500813086733202,
+    "per_fold_delta": {
+      "1": -0.04403908058787076,
+      "2": -0.012464927144027749,
+      "3": -0.015778497022069127,
+      "4": -0.041136952931295656,
+      "5": -0.03587939325207007
+    },
+    "baseline_mean_params": 331047
+  },
+  "learned_frequency_summary": {
+    "Length": {
+      "mean_abs_freq": 0.09268604516983033,
+      "max_abs_freq": 0.2708927750587463
+    },
+    "Diameter": {
+      "mean_abs_freq": 0.08168709129095078,
+      "max_abs_freq": 0.26858516931533816
+    },
+    "Height": {
+      "mean_abs_freq": 0.08249580562114715,
+      "max_abs_freq": 0.24227286577224733
+    },
+    "Whole_weight": {
+      "mean_abs_freq": 0.08484872281551362,
+      "max_abs_freq": 0.22091951072216034
+    },
+    "Shucked_weight": {
+      "mean_abs_freq": 0.08563866466283798,
+      "max_abs_freq": 0.27004739344120027
+    },
+    "Viscera_weight": {
+      "mean_abs_freq": 0.08344530314207077,
+      "max_abs_freq": 0.24851545691490173
+    },
+    "Shell_weight": {
+      "mean_abs_freq": 0.08817918002605438,
+      "max_abs_freq": 0.2650176793336868
+    }
+  },
+  "folds": [
+    {
+      "fold": 1,
+      "test_mse": 0.43398684633975965,
+      "best_val_loss": 0.361676707930629,
+      "best_epoch": 48,
+      "epochs_ran": 63,
+      "avg_epoch_sec": 3.2468353873063323,
+      "trainable_params": 332641,
+      "learned_frequencies": {
+        "Length": {
+          "mean_abs_freq": 0.10088219493627548,
+          "std_freq": 0.1272767335176468,
+          "max_abs_freq": 0.35153651237487793
+        },
+        "Diameter": {
+          "mean_abs_freq": 0.08585391193628311,
+          "std_freq": 0.10259968042373657,
+          "max_abs_freq": 0.21955417096614838
+        },
+        "Height": {
+          "mean_abs_freq": 0.08552706241607666,
+          "std_freq": 0.11002053320407867,
+          "max_abs_freq": 0.291023850440979
+        },
+        "Whole_weight": {
+          "mean_abs_freq": 0.09246057271957397,
+          "std_freq": 0.11270823329687119,
+          "max_abs_freq": 0.27156007289886475
+        },
+        "Shucked_weight": {
+          "mean_abs_freq": 0.07682418078184128,
+          "std_freq": 0.09833626449108124,
+          "max_abs_freq": 0.2057962715625763
+        },
+        "Viscera_weight": {
+          "mean_abs_freq": 0.08523263782262802,
+          "std_freq": 0.10150241106748581,
+          "max_abs_freq": 0.21473228931427002
+        },
+        "Shell_weight": {
+          "mean_abs_freq": 0.09678570926189423,
+          "std_freq": 0.11477456986904144,
+          "max_abs_freq": 0.2648630142211914
+        }
+      }
+    },
+    {
+      "fold": 2,
+      "test_mse": 0.39243099449924307,
+      "best_val_loss": 0.39375858848583184,
+      "best_epoch": 88,
+      "epochs_ran": 103,
+      "avg_epoch_sec": 3.661383032042633,
+      "trainable_params": 332641,
+      "learned_frequencies": {
+        "Length": {
+          "mean_abs_freq": 0.09402304887771606,
+          "std_freq": 0.11542172729969025,
+          "max_abs_freq": 0.24265284836292267
+        },
+        "Diameter": {
+          "mean_abs_freq": 0.08142577111721039,
+          "std_freq": 0.1079455241560936,
+          "max_abs_freq": 0.3127226233482361
+        },
+        "Height": {
+          "mean_abs_freq": 0.07320298254489899,
+          "std_freq": 0.08341267704963684,
+          "max_abs_freq": 0.2131248116493225
+        },
+        "Whole_weight": {
+          "mean_abs_freq": 0.08357009291648865,
+          "std_freq": 0.09540217369794846,
+          "max_abs_freq": 0.19063305854797363
+        },
+        "Shucked_weight": {
+          "mean_abs_freq": 0.08863566815853119,
+          "std_freq": 0.11021967977285385,
+          "max_abs_freq": 0.34159672260284424
+        },
+        "Viscera_weight": {
+          "mean_abs_freq": 0.07708460837602615,
+          "std_freq": 0.08929713815450668,
+          "max_abs_freq": 0.2330164611339569
+        },
+        "Shell_weight": {
+          "mean_abs_freq": 0.09100151062011719,
+          "std_freq": 0.11017532646656036,
+          "max_abs_freq": 0.24379190802574158
+        }
+      }
+    },
+    {
+      "fold": 3,
+      "test_mse": 0.5114544257432401,
+      "best_val_loss": 0.536788227668614,
+      "best_epoch": 73,
+      "epochs_ran": 88,
+      "avg_epoch_sec": 3.2362466102283425,
+      "trainable_params": 332641,
+      "learned_frequencies": {
+        "Length": {
+          "mean_abs_freq": 0.07479304820299149,
+          "std_freq": 0.09308469295501709,
+          "max_abs_freq": 0.22837355732917786
+        },
+        "Diameter": {
+          "mean_abs_freq": 0.08777138590812683,
+          "std_freq": 0.10269710421562195,
+          "max_abs_freq": 0.2663731873035431
+        },
+        "Height": {
+          "mean_abs_freq": 0.07784147560596466,
+          "std_freq": 0.09685377031564713,
+          "max_abs_freq": 0.19541290402412415
+        },
+        "Whole_weight": {
+          "mean_abs_freq": 0.07790075242519379,
+          "std_freq": 0.09809868037700653,
+          "max_abs_freq": 0.22990991175174713
+        },
+        "Shucked_weight": {
+          "mean_abs_freq": 0.07231522351503372,
+          "std_freq": 0.09142165631055832,
+          "max_abs_freq": 0.23088429868221283
+        },
+        "Viscera_weight": {
+          "mean_abs_freq": 0.09166867285966873,
+          "std_freq": 0.11166165769100189,
+          "max_abs_freq": 0.29962366819381714
+        },
+        "Shell_weight": {
+          "mean_abs_freq": 0.09015528857707977,
+          "std_freq": 0.1050848439335823,
+          "max_abs_freq": 0.24664273858070374
+        }
+      }
+    },
+    {
+      "fold": 4,
+      "test_mse": 0.4722618422822324,
+      "best_val_loss": 0.3785021258754759,
+      "best_epoch": 92,
+      "epochs_ran": 107,
+      "avg_epoch_sec": 3.1445626177559562,
+      "trainable_params": 332641,
+      "learned_frequencies": {
+        "Length": {
+          "mean_abs_freq": 0.08379767835140228,
+          "std_freq": 0.09105509519577026,
+          "max_abs_freq": 0.20919258892536163
+        },
+        "Diameter": {
+          "mean_abs_freq": 0.0822886973619461,
+          "std_freq": 0.11376486718654633,
+          "max_abs_freq": 0.3501114845275879
+        },
+        "Height": {
+          "mean_abs_freq": 0.08700153231620789,
+          "std_freq": 0.10847064107656479,
+          "max_abs_freq": 0.2640708088874817
+        },
+        "Whole_weight": {
+          "mean_abs_freq": 0.09000270813703537,
+          "std_freq": 0.10240674018859863,
+          "max_abs_freq": 0.19622200727462769
+        },
+        "Shucked_weight": {
+          "mean_abs_freq": 0.098142109811306,
+          "std_freq": 0.1200072169303894,
+          "max_abs_freq": 0.27189284563064575
+        },
+        "Viscera_weight": {
+          "mean_abs_freq": 0.07816070318222046,
+          "std_freq": 0.09809017926454544,
+          "max_abs_freq": 0.3069952428340912
+        },
+        "Shell_weight": {
+          "mean_abs_freq": 0.07546582818031311,
+          "std_freq": 0.09325327724218369,
+          "max_abs_freq": 0.2280154675245285
+        }
+      }
+    },
+    {
+      "fold": 5,
+      "test_mse": 0.330063183721668,
+      "best_val_loss": 0.44241434219884945,
+      "best_epoch": 87,
+      "epochs_ran": 102,
+      "avg_epoch_sec": 3.0180179343100035,
+      "trainable_params": 332641,
+      "learned_frequencies": {
+        "Length": {
+          "mean_abs_freq": 0.1099342554807663,
+          "std_freq": 0.13310444355010986,
+          "max_abs_freq": 0.3227083683013916
+        },
+        "Diameter": {
+          "mean_abs_freq": 0.07109569013118744,
+          "std_freq": 0.08304731547832489,
+          "max_abs_freq": 0.19416438043117523
+        },
+        "Height": {
+          "mean_abs_freq": 0.08890597522258759,
+          "std_freq": 0.10448087006807327,
+          "max_abs_freq": 0.24773195385932922
+        },
+        "Whole_weight": {
+          "mean_abs_freq": 0.08030948787927628,
+          "std_freq": 0.09665258228778839,
+          "max_abs_freq": 0.2162725031375885
+        },
+        "Shucked_weight": {
+          "mean_abs_freq": 0.09227614104747772,
+          "std_freq": 0.11238160729408264,
+          "max_abs_freq": 0.30006682872772217
+        },
+        "Viscera_weight": {
+          "mean_abs_freq": 0.08507989346981049,
+          "std_freq": 0.09929833561182022,
+          "max_abs_freq": 0.1882096230983734
+        },
+        "Shell_weight": {
+          "mean_abs_freq": 0.08748756349086761,
+          "std_freq": 0.10656239837408066,
+          "max_abs_freq": 0.3417752683162689
+        }
+      }
+    }
+  ]
+}

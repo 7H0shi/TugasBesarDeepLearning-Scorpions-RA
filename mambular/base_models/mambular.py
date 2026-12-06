@@ -116,6 +116,18 @@ class Mambular(BaseModel):
             cls_position=-1,
             cat_encoding=self.hparams.get("cat_encoding", config.cat_encoding),
             feature_order=self.hparams.get("feature_order", config.feature_order),
+            numerical_embedding_type=self.hparams.get(
+                "numerical_embedding_type",
+                getattr(config, "numerical_embedding_type", "linear"),
+            ),
+            plr_n_frequencies=self.hparams.get(
+                "plr_n_frequencies",
+                getattr(config, "plr_n_frequencies", 32),
+            ),
+            plr_sigma=self.hparams.get(
+                "plr_sigma",
+                getattr(config, "plr_sigma", 0.1),
+            ),
         )
 
         self.tabular_head = MLP(

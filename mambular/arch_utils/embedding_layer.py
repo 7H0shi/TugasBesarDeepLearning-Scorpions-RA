@@ -1,3 +1,4 @@
+import math
 import torch
 import torch.nn as nn
 
@@ -11,10 +12,45 @@ class OneHotEncoding(nn.Module):
         return torch.nn.functional.one_hot(x, num_classes=self.num_categories).float()
 
 
+class PeriodicEmbedding(nn.Module):
+    """
+    Learnable Periodic–Linear–SiLU (PLR) embedding for a scalar numerical feature
+    (Gorishniy et al., NeurIPS 2022) -- Experiment 1.
+
+        v   = 2 * pi * x * c
+        e   = SiLU(W * [sin(v), cos(v)] + b)
+
+    where frequencies `c` are learned end-to-end via backpropagation.
+    """
+
+    def __init__(
+        self,
+        d_model: int,
+        n_frequencies: int = 32,
+        sigma: float = 0.1,
+        activation: nn.Module = None,
+    ):
+        super().__init__()
+        self.d_model = d_model
+        self.n_frequencies = n_frequencies
+        self.sigma = sigma
+        self.coefficients = nn.Parameter(torch.empty(1, n_frequencies))
+        nn.init.normal_(self.coefficients, mean=0.0, std=sigma)
+        self.linear = nn.Linear(2 * n_frequencies, d_model, bias=True)
+        self.activation = activation if activation is not None else nn.SiLU()
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        if x.dim() == 1:
+            x = x.unsqueeze(-1)
+        v = 2.0 * math.pi * x * self.coefficients
+        periodic = torch.cat([torch.sin(v), torch.cos(v)], dim=-1)
+        return self.activation(self.linear(periodic))
+
+
 class EmbeddingLayer(nn.Module):
     """
-    Embedding layer that maps encoded numerical features (via linear layers without bias)
-    and categorical features (via distinct token vocabularies) into d_model-dimensional tokens.
+    Embedding layer that maps numerical features (either linear over PLE bins or
+    learnable PeriodicEmbedding / PLR) and categorical features into d_model tokens.
     """
 
     def __init__(
@@ -28,6 +64,9 @@ class EmbeddingLayer(nn.Module):
         cls_position=0,
         cat_encoding="int",
         feature_order="num_cat",
+        numerical_embedding_type="linear",
+        plr_n_frequencies=32,
+        plr_sigma=0.1,
     ):
         super().__init__()
         self.d_model = d_model
@@ -36,16 +75,39 @@ class EmbeddingLayer(nn.Module):
         self.use_cls = use_cls
         self.cls_position = cls_position
         self.feature_order = feature_order
+        self.numerical_embedding_type = numerical_embedding_type
 
-        self.num_embeddings = nn.ModuleList(
-            [
-                nn.Sequential(
-                    nn.Linear(input_shape, d_model, bias=False),
-                    self.embedding_activation,
+        if numerical_embedding_type == "linear":
+            self.num_embeddings = nn.ModuleList(
+                [
+                    nn.Sequential(
+                        nn.Linear(input_shape, d_model, bias=False),
+                        self.embedding_activation,
+                    )
+                    for _, input_shape in num_feature_info.items()
+                ]
+            )
+        elif numerical_embedding_type == "plr":
+            num_modules = []
+            for feature_name, input_shape in num_feature_info.items():
+                if input_shape != 1:
+                    raise ValueError(
+                        f"PLR expects scalar numerical feature (input_shape=1), "
+                        f"got {input_shape} for '{feature_name}'. "
+                        "Use numerical_preprocessing='normalization'."
+                    )
+                num_modules.append(
+                    PeriodicEmbedding(
+                        d_model=d_model,
+                        n_frequencies=plr_n_frequencies,
+                        sigma=plr_sigma,
+                    )
                 )
-                for _, input_shape in num_feature_info.items()
-            ]
-        )
+            self.num_embeddings = nn.ModuleList(num_modules)
+        else:
+            raise ValueError(
+                f"Unsupported numerical_embedding_type: {numerical_embedding_type}"
+            )
 
         self.cat_embeddings = nn.ModuleList()
         for _, num_categories in cat_feature_info.items():

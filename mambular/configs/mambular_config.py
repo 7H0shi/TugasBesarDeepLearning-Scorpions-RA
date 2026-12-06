@@ -48,3 +48,6 @@ class DefaultMambularConfig:
     BC_layer_norm: bool = False
     cat_encoding: str = "int"
     feature_order: str = "num_cat"
+    numerical_embedding_type: str = "linear"
+    plr_n_frequencies: int = 32
+    plr_sigma: float = 0.1

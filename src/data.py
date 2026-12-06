@@ -103,6 +103,7 @@ def prepare_abalone_folds(
     val_size: float = 0.2,
     n_bins: int = 64,
     seed: int = 42,
+    numerical_preprocessing: str = "ple",
 ) -> List[AbaloneFoldData]:
     """
     Create 5-fold CV splits matching paper Section 3 & Appendix B:
@@ -144,7 +145,7 @@ def prepare_abalone_folds(
 
         preprocessor = Preprocessor(
             n_bins=n_bins,
-            numerical_preprocessing="ple",
+            numerical_preprocessing=numerical_preprocessing,
             task="regression",
         )
         train_dict = preprocessor.fit_transform(X_train, y_train_scaled.ravel())

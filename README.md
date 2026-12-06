@@ -51,10 +51,11 @@ TugasBesarDeepLearning-Scorpions-RA/
 ├── data/
 │   └── abalone.csv                     # Dataset UCI Abalone (4.177 baris, 9 kolom)
 ├── docs/
+│   ├── exp1_plr_embedding.md             # Dokumentasi desain & hasil Eksperimen 1 (PLR)
 │   └── exp2_rgap_pooling.md            # Dokumentasi desain & catatan Eksperimen 2 (RGAP)
 ├── mambular/
 │   ├── arch_utils/
-│   │   ├── embedding_layer.py          # Embedding fitur numerik (PLE->Linear) & kategorikal
+│   │   ├── embedding_layer.py          # Embedding numerik (Linear/PLE & PeriodicEmbedding/PLR) & kategorikal
 │   │   ├── mamba_arch.py               # Mamba, ResidualBlock, MambaBlock, selective_scan_seq
 │   │   ├── mlp_utils.py                # Tabular head (single linear layer sesuai paper)
 │   │   ├── normalization_layers.py     # RMSNorm, LayerNorm, BatchNorm, dll.
@@ -67,19 +68,25 @@ TugasBesarDeepLearning-Scorpions-RA/
 │   └── preprocessing/
 │       ├── ple_encoding.py             # Piecewise Linear Encoding (PLE) berbasis Decision Tree
 │       ├── prepro_utils.py             # ContinuousOrdinalEncoder, CustomBinner, OneHotFromOrdinal
-│       └── preprocessor.py             # MinMaxScaler(-1, +1) + PLE + OrdinalEncoder
+│       └── preprocessor.py             # MinMaxScaler(-1, +1) + PLE/Normalization + OrdinalEncoder
 ├── results/
-│   └── baseline_abalone.json           # Hasil verifikasi baseline 5-fold CV
+│   ├── baseline_abalone.json           # Hasil verifikasi baseline 5-fold CV
+│   ├── exp1_plr_abalone.json           # Hasil Eksperimen 1 (PLR) 5-fold CV
+│   ├── exp2_rgap_abalone.json          # Hasil Eksperimen 2 (RGAP) 5-fold CV
+│   ├── exp2_feature_importance.csv     # Tabel importance Eksperimen 2
+│   └── exp2_feature_importance.png     # Grafik feature importance Eksperimen 2
 ├── src/
 │   ├── data.py                         # 5-fold CV split, standardisasi target y, Preprocessor
 │   ├── explain.py                      # Ekstraksi bobot attention, permutation importance & plot (Exp 2)
 │   └── trainer.py                      # Training loop PyTorch (Adam, ReduceLROnPlateau, EarlyStopping)
 ├── tests/
 │   ├── conftest.py                     # Konfigurasi path pytest
+│   ├── test_plr_embedding.py           # Unit test Eksperimen 1 (PLR) & kompatibilitas
 │   └── test_rgap_pooling.py            # 15 unit test (RGAP + parity baseline)
 ├── compare_results.py                  # Tabel perbandingan otomatis Baseline & Exp 1–4 (+ paired t-test)
 ├── run_all_experiments.py              # Runner terpadu untuk menjalankan baseline & seluruh eksperimen
 ├── train_abalone.py                    # Entry point Baseline Mambular (5-fold CV)
+├── train_abalone_plr.py                # Entry point Eksperimen 1: Learnable Periodic Embedding (PLR)
 ├── train_abalone_rgap.py               # Entry point Eksperimen 2: RGAP + Feature Importance
 └── requirements.txt
 ```
@@ -110,6 +117,10 @@ Hasil eksekusi penuh pada `results/baseline_abalone.json` (RTX 3060 Laptop GPU, 
 | **Rata-rata** | **~2673 / 669 / 835** | **331.047** | — | — | **0.4579 ± 0.0625** | **3.21s** |
 | **Target Paper** | **2673 / 668 / 835** *(Hal. 13)* | **~331k** *(Hal. 21)* | — | — | **0.452 ± 0.043** *(Hal. 12)* | — |
 
+### Ringkasan Hasil Eksperimen 1 — PLR (`results/exp1_plr_abalone.json`)
+- **5-Fold Test MSE**: **`0.4280 ± 0.0630`** ($\Delta$ MSE = **`-0.0299`** vs baseline lokal, paired t-test **`p = 0.0105`**), **332.641** parameter (+1.594), rata-rata `3.26s/epoch`.
+- PLR mengungguli baseline pada **seluruh 5 fold** (`0.4340`, `0.3924`, `0.5115`, `0.4723`, `0.3301`) dan melampaui target Mambular di paper (`0.452`).
+
 ### Ringkasan Hasil Eksperimen 2 — RGAP (`results/exp2_rgap_abalone.json`)
 - **5-Fold Test MSE**: **`0.4576 ± 0.0612`** ($\Delta$ MSE = `-0.0003` vs baseline lokal, paired t-test `p = 0.8274`), **335.431** parameter (+4.384), rata-rata `3.27s/epoch`.
 - **Top Feature Importance** (korelasi Spearman antara *RGAP attention* dan *permutation importance* = **`0.81`**): `Shucked_weight` (`0.1291`), `Shell_weight` (`0.1285`), `Whole_weight` (`0.1265`), sedangkan `Sex` terendah (`0.1196`). Grafik tersimpan di `results/exp2_feature_importance.png`.
@@ -123,7 +134,7 @@ Agar setiap PR **tidak merusak baseline** (`DefaultMambularConfig` harus tetap `
 | Eksperimen | Fokus Pembongkaran Layer | File Skrip Training (di Root) | Output JSON (di `results/`) | Lokasi Modul yang Dimodifikasi | Status |
 | :--- | :--- | :--- | :--- | :--- | :---: |
 | **Baseline** | Replikasi Paper Penuh | `train_abalone.py` | `results/baseline_abalone.json` | — *(jangan diubah default-nya)* | Selesai |
-| **Exp 1** | Embedding: Learnable PLR / Hybrid | `train_abalone_plr.py` | `results/exp1_plr_abalone.json` | `mambular/arch_utils/embedding_layer.py` | Menunggu PR |
+| **Exp 1** | Embedding: Learnable PLR / Hybrid | `train_abalone_plr.py` | `results/exp1_plr_abalone.json` | `mambular/arch_utils/embedding_layer.py` | Selesai (`0.4280 ± 0.0630`) |
 | **Exp 2** | Pooling: Residual Gated Attention (RGAP) | `train_abalone_rgap.py` | `results/exp2_rgap_abalone.json` | `mambular/arch_utils/pooling_layers.py`, `src/explain.py` | Selesai (`0.4576 ± 0.0612`) |
 | **Exp 3** | Mamba Block: Shared Bi-SSM + `K=J` | `train_abalone_bissm.py` | `results/exp3_bissm_abalone.json` | `mambular/arch_utils/mamba_arch.py` | Menunggu PR |
 | **Exp 4** | Interaction: Parallel CrossNet (DCN-v2) | `train_abalone_crossnet.py` | `results/exp4_crossnet_abalone.json` | `mambular/base_models/mambular.py` | Menunggu PR |
