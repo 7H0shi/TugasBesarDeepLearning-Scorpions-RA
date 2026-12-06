@@ -1,10 +1,46 @@
-# Tugas Besar Deep Learning — Replikasi Mambular (Dataset Abalone)
+# Tugas Besar Deep Learning — Replikasi & Pengembangan Mambular (Dataset Abalone)
 
 Implementasi kode **Mambular** (*pure PyTorch*) berdasarkan implementasi resmi [`basf/mamba-tabular` (v0.2.4)](https://github.com/basf/mamba-tabular) dan paper:
 
 - **Judul Paper**: *Mambular: A Sequential Model for Tabular Deep Learning* (Anton Frederik Thielmann et al., 2024/2025)
 - **Link Paper (arXiv / DOI)**: https://arxiv.org/abs/2408.06291 | https://doi.org/10.48550/arXiv.2408.06291
 - **Dataset**: [UCI Abalone](https://archive.ics.uci.edu/dataset/1/abalone) (DOI: https://doi.org/10.24432/C55C7W) — 4.177 sampel, 8 fitur numerik + 1 fitur kategorikal (`Sex`), target regresi `Rings`.
+- **Snapshot Baseline Murni**: Disimpan permanen pada Git tag `v1.0-baseline`.
+
+---
+
+## Cara Cepat untuk Dosen (Menjalankan & Melihat Semua Hasil)
+
+1. **Install dependensi**:
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+2. **Lihat ringkasan perbandingan hasil (Baseline + Eksperimen 1–4)**:
+   ```bash
+   python compare_results.py
+   ```
+
+3. **Jalankan seluruh eksperimen yang tersedia secara berurutan**:
+   ```bash
+   python -u run_all_experiments.py --exp all
+   ```
+   Atau jalankan eksperimen tertentu saja:
+   ```bash
+   python -u run_all_experiments.py --exp baseline
+   python -u run_all_experiments.py --exp exp2
+   ```
+   Untuk uji coba cepat (*smoke test* 2 epoch tanpa menimpa folder `results/`):
+   ```bash
+   python -u run_all_experiments.py --exp all --quick
+   ```
+
+4. **Jalankan unit test**:
+   ```bash
+   python -m pytest tests -q
+   ```
+
+> **Estimasi waktu penuh**: Pada GPU NVIDIA RTX 3060 Laptop, 1 epoch membutuhkan **~3,2 detik** (~13 menit per eksperimen untuk 5-fold CV penuh).
 
 ---
 
@@ -13,29 +49,39 @@ Implementasi kode **Mambular** (*pure PyTorch*) berdasarkan implementasi resmi [
 ```text
 TugasBesarDeepLearning-Scorpions-RA/
 ├── data/
-│   └── abalone.csv                  # Dataset UCI Abalone (4.177 baris, 9 kolom)
+│   └── abalone.csv                     # Dataset UCI Abalone (4.177 baris, 9 kolom)
+├── docs/
+│   └── exp2_rgap_pooling.md            # Dokumentasi desain & catatan Eksperimen 2 (RGAP)
 ├── mambular/
 │   ├── arch_utils/
-│   │   ├── embedding_layer.py       # Embedding fitur numerik (PLE->Linear) & kategorikal
-│   │   ├── mamba_arch.py            # Mamba, ResidualBlock, MambaBlock, selective_scan_seq
-│   │   ├── mlp_utils.py             # Tabular head (single linear layer sesuai paper)
-│   │   └── normalization_layers.py  # RMSNorm, LayerNorm, BatchNorm, dll.
+│   │   ├── embedding_layer.py          # Embedding fitur numerik (PLE->Linear) & kategorikal
+│   │   ├── mamba_arch.py               # Mamba, ResidualBlock, MambaBlock, selective_scan_seq
+│   │   ├── mlp_utils.py                # Tabular head (single linear layer sesuai paper)
+│   │   ├── normalization_layers.py     # RMSNorm, LayerNorm, BatchNorm, dll.
+│   │   └── pooling_layers.py           # ResidualGatedAttentionPooling (Eksperimen 2)
 │   ├── base_models/
-│   │   ├── basemodel.py             # BaseModel (parameter counting, save/load)
-│   │   └── mambular.py              # Arsitektur utama Mambular
+│   │   ├── basemodel.py                # BaseModel (parameter counting, save/load)
+│   │   └── mambular.py                 # Arsitektur utama Mambular (avg/max/sum/cls/rgap)
 │   ├── configs/
-│   │   └── mambular_config.py       # DefaultMambularConfig (sesuai Table 14 & Table 22)
+│   │   └── mambular_config.py          # DefaultMambularConfig (sesuai Table 14 & Table 22)
 │   └── preprocessing/
-│       ├── ple_encoding.py          # Piecewise Linear Encoding (PLE) berbasis Decision Tree
-│       ├── prepro_utils.py          # ContinuousOrdinalEncoder, CustomBinner, OneHotFromOrdinal
-│       └── preprocessor.py          # MinMaxScaler(-1, +1) + PLE + OrdinalEncoder
+│       ├── ple_encoding.py             # Piecewise Linear Encoding (PLE) berbasis Decision Tree
+│       ├── prepro_utils.py             # ContinuousOrdinalEncoder, CustomBinner, OneHotFromOrdinal
+│       └── preprocessor.py             # MinMaxScaler(-1, +1) + PLE + OrdinalEncoder
 ├── results/
-│   └── baseline_abalone.json        # Hasil verifikasi baseline 5-fold CV
+│   └── baseline_abalone.json           # Hasil verifikasi baseline 5-fold CV
 ├── src/
-│   ├── data.py                      # 5-fold CV split, standardisasi target y, Preprocessor
-│   └── trainer.py                   # Training loop PyTorch (Adam, ReduceLROnPlateau, EarlyStopping)
-├── requirements.txt
-└── train_abalone.py                 # Entry point CLI untuk menjalankan baseline 5-fold CV
+│   ├── data.py                         # 5-fold CV split, standardisasi target y, Preprocessor
+│   ├── explain.py                      # Ekstraksi bobot attention, permutation importance & plot (Exp 2)
+│   └── trainer.py                      # Training loop PyTorch (Adam, ReduceLROnPlateau, EarlyStopping)
+├── tests/
+│   ├── conftest.py                     # Konfigurasi path pytest
+│   └── test_rgap_pooling.py            # 15 unit test (RGAP + parity baseline)
+├── compare_results.py                  # Tabel perbandingan otomatis Baseline & Exp 1–4 (+ paired t-test)
+├── run_all_experiments.py              # Runner terpadu untuk menjalankan baseline & seluruh eksperimen
+├── train_abalone.py                    # Entry point Baseline Mambular (5-fold CV)
+├── train_abalone_rgap.py               # Entry point Eksperimen 2: RGAP + Feature Importance
+└── requirements.txt
 ```
 
 ---
@@ -45,29 +91,8 @@ TugasBesarDeepLearning-Scorpions-RA/
 Mengikuti **Section 3 (Hal. 6)**, **Appendix B (Hal. 12)**, **Table 14 (Hal. 18)**, dan **Table 22 (Hal. 21)**:
 
 - **Arsitektur**: `d_model = 64`, `n_layers = 4`, `expand_factor = 2`, `d_conv = 4`, `conv_bias = True`, `d_state = 128`, `dropout = 0.0`, `norm = RMSNorm`, `activation = SiLU`, `pooling_method = avg`, `bidirectional = False`, `use_learnable_interaction = False`, `head_layer_sizes = ()` (single output layer).
-- **Preprocessing**:
-  - Hapus *missing values*.
-  - Standardisasi target `Rings` (`StandardScaler` di-*fit* pada `y_train` per fold).
-  - Scaling fitur numerik ke `(-1, +1)` sebelum *Piecewise Linear Encoding* (`PLE`, `n_bins = 64`).
-  - *Integer-encoding* fitur kategorikal (`Sex`).
-  - Urutan sekuens fitur `Num|Cat` (numerik terlebih dahulu, diikuti kategorikal).
-- **Training**: `optimizer = Adam`, `lr = 1e-4`, `weight_decay = 1e-6`, `batch_size = 128`, `max_epochs = 200`, `early_stopping patience = 15` (`val_loss`), `ReduceLROnPlateau` (`factor = 0.1`, `patience = 10`).
-
----
-
-## Cara Instalasi & Menjalankan
-
-```bash
-pip install -r requirements.txt
-python -u train_abalone.py
-```
-
-Opsi CLI yang tersedia:
-```bash
-python -u train_abalone.py --seed 42 --n-splits 5 --epochs 200 --batch-size 128 --patience 15 --n-bins 64 --device auto
-```
-
-> **Estimasi waktu**: Pada GPU NVIDIA RTX 3060 Laptop, 1 epoch membutuhkan rata-rata **~3,2 detik**, sehingga total 5-fold CV penuh (sekitar ~244 epoch gabungan dengan *early stopping*) selesai dalam **~13 menit**.
+- **Preprocessing**: Hapus *missing values*, standardisasi target `Rings` (`StandardScaler` pada `y_train` per fold), scaling fitur numerik ke `(-1, +1)` sebelum `PLE(n_bins=64)`, *integer-encoding* fitur kategorikal (`Sex`), urutan sekuens `Num|Cat`.
+- **Training**: `Adam`, `lr = 1e-4`, `weight_decay = 1e-6`, `batch_size = 128`, `max_epochs = 200`, `early_stopping patience = 15` (`val_loss`), `ReduceLROnPlateau` (`factor = 0.1`, `patience = 10`).
 
 ---
 
@@ -87,11 +112,16 @@ Hasil eksekusi penuh pada `results/baseline_abalone.json` (RTX 3060 Laptop GPU, 
 
 ---
 
-## Panduan Titik Modifikasi Layer (Untuk Eksperimen Kelompok)
+## Panduan & Standar Pull Request untuk Anggota (Eksperimen 1–4)
 
-Agar eksperimen arsitektur tetap adil (*controlled ablation*), pertahankan `src/data.py`, `src/trainer.py`, dan hyperparameter default tetap sama, lalu ubah layer target sesuai tugas masing-masing:
+Agar setiap PR **tidak merusak baseline** (`DefaultMambularConfig` harus tetap `avg` + `PLE` + `unidirectional`) dan otomatis terdeteksi oleh `run_all_experiments.py` serta `compare_results.py`, ikuti konvensi berikut:
 
-- **Eksperimen 1 (Embedding Layer — PLR / Hybrid PLE+PLR)**: Modifikasi `mambular/arch_utils/embedding_layer.py` (dan opsi di `src/data.py` jika menggunakan fitur ternormalisasi langsung tanpa PLE).
-- **Eksperimen 2 (Pooling Layer — Residual Gated Attention Pooling)**: Modifikasi bagian pooling sebelum `self.norm_f` & `self.tabular_head` di `mambular/base_models/mambular.py`.
-- **Eksperimen 3 (Mamba Block — Weight-Shared Bidirectional SSM + `K = J`)**: Modifikasi `MambaBlock` di `mambular/arch_utils/mamba_arch.py` (`conv1d` kernel size & *shared-weight bidirectional pass*).
-- **Eksperimen 4 (Feature Interaction — Parallel DCN-v2 / CrossNet)**: Tambahkan cabang CrossNet paralel pada `mambular/base_models/mambular.py`.
+| Eksperimen | Fokus Pembongkaran Layer | File Skrip Training (di Root) | Output JSON (di `results/`) | Lokasi Modul yang Dimodifikasi | Status |
+| :--- | :--- | :--- | :--- | :--- | :---: |
+| **Baseline** | Replikasi Paper Penuh | `train_abalone.py` | `results/baseline_abalone.json` | — *(jangan diubah default-nya)* | Selesai |
+| **Exp 1** | Embedding: Learnable PLR / Hybrid | `train_abalone_plr.py` | `results/exp1_plr_abalone.json` | `mambular/arch_utils/embedding_layer.py` | Menunggu PR |
+| **Exp 2** | Pooling: Residual Gated Attention (RGAP) | `train_abalone_rgap.py` | `results/exp2_rgap_abalone.json` | `mambular/arch_utils/pooling_layers.py`, `src/explain.py` | Kode siap |
+| **Exp 3** | Mamba Block: Shared Bi-SSM + `K=J` | `train_abalone_bissm.py` | `results/exp3_bissm_abalone.json` | `mambular/arch_utils/mamba_arch.py` | Menunggu PR |
+| **Exp 4** | Interaction: Parallel CrossNet (DCN-v2) | `train_abalone_crossnet.py` | `results/exp4_crossnet_abalone.json` | `mambular/base_models/mambular.py` | Menunggu PR |
+
+> **Penting saat membuat PR**: Jangan gunakan *"Add files via upload"* di folder root web GitHub untuk file yang seharusnya berada di dalam `mambular/`, `src/`, `tests/`, atau `docs/`. Gunakan `git clone` / `git push` atau upload langsung di dalam subfolder masing-masing agar struktur paket tidak rusak.

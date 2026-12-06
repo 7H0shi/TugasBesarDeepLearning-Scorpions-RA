@@ -1,5 +1,5 @@
 from dataclasses import dataclass, field
-from typing import Callable, Tuple
+from typing import Callable, Optional, Tuple
 import torch.nn as nn
 
 
@@ -38,6 +38,7 @@ class DefaultMambularConfig:
     head_use_batch_norm: bool = False
     layer_norm_after_embedding: bool = False
     pooling_method: str = "avg"
+    pooling_attn_dim: Optional[int] = None
     bidirectional: bool = False
     use_learnable_interaction: bool = False
     use_cls: bool = False

@@ -2,6 +2,7 @@ import torch
 from ..arch_utils.embedding_layer import EmbeddingLayer
 from ..arch_utils.mamba_arch import Mamba
 from ..arch_utils.mlp_utils import MLP
+from ..arch_utils.pooling_layers import ResidualGatedAttentionPooling
 from ..arch_utils.normalization_layers import (
     BatchNorm,
     GroupNorm,
@@ -136,7 +137,20 @@ class Mambular(BaseModel):
         if self.shuffle_embeddings:
             self.register_buffer("perm", torch.randperm(self.embedding_layer.seq_len))
 
-    def forward(self, num_features, cat_features):
+        # Experiment 2: Residual Gated Attention Pooling. Created last on purpose so
+        # the random init of every baseline module is unchanged vs. pooling="avg".
+        if self.pooling_method == "rgap":
+            self.pool = ResidualGatedAttentionPooling(
+                d_model,
+                attn_dim=self.hparams.get(
+                    "pooling_attn_dim", getattr(config, "pooling_attn_dim", None)
+                ),
+            )
+
+    def forward(self, num_features, cat_features, return_attention=False):
+        if return_attention and self.pooling_method != "rgap":
+            raise ValueError("return_attention=True requires pooling_method='rgap'")
+
         x = self.embedding_layer(num_features, cat_features)
 
         if self.shuffle_embeddings:
@@ -144,16 +158,25 @@ class Mambular(BaseModel):
 
         x = self.mamba(x)
 
+        attn = None
         if self.pooling_method == "avg":
             x = torch.mean(x, dim=1)
         elif self.pooling_method == "max":
             x, _ = torch.max(x, dim=1)
         elif self.pooling_method == "sum":
             x = torch.sum(x, dim=1)
+        elif self.pooling_method == "rgap":
+            x, attn = self.pool(x)
+            if self.shuffle_embeddings:
+                # map weights from shuffled token positions back to feature order
+                attn = attn[:, torch.argsort(self.perm)]
         elif self.pooling_method in ("cls", "cls_token", "last"):
             x = x[:, -1]
         else:
             raise ValueError(f"Invalid pooling method: {self.pooling_method}")
 
         x = self.norm_f(x)
-        return self.tabular_head(x)
+        out = self.tabular_head(x)
+        if return_attention:
+            return out, attn
+        return out
