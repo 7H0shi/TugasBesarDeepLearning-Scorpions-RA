@@ -1,0 +1,252 @@
+{
+  "experiment": "exp2_residual_gated_attention_pooling",
+  "dataset": "abalone",
+  "paper_target_mse_mean": 0.452,
+  "paper_target_mse_std": 0.043,
+  "device": "cuda",
+  "seed": 42,
+  "n_bins": 64,
+  "batch_size": 128,
+  "max_epochs": 200,
+  "patience": 15,
+  "pooling_method": "rgap",
+  "attn_dim": 32,
+  "perm_repeats": 5,
+  "feature_order": [
+    "Length",
+    "Diameter",
+    "Height",
+    "Whole_weight",
+    "Shucked_weight",
+    "Viscera_weight",
+    "Shell_weight",
+    "Sex"
+  ],
+  "mean_test_mse": 0.4575545391354579,
+  "std_test_mse": 0.06119867758602318,
+  "mean_trainable_params": 335431,
+  "comparison_with_baseline": {
+    "baseline_json": "results\\baseline_abalone.json",
+    "folds_compared": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "baseline_mean_test_mse": 0.4578992287046953,
+    "rgap_mean_test_mse": 0.4575545391354579,
+    "mean_delta_mse_rgap_minus_baseline": -0.0003446895692374441,
+    "std_delta_mse": 0.0029617490394771044,
+    "per_fold_delta": {
+      "1": 0.0019611308449193343,
+      "2": 0.0013439712341892784,
+      "3": 0.00024925277618592645,
+      "4": -0.00616110384821178,
+      "5": 0.00088330114673002
+    },
+    "baseline_mean_params": 331047
+  },
+  "folds": [
+    {
+      "fold": 1,
+      "test_mse": 0.47998705777254974,
+      "best_val_loss": 0.36581140640783383,
+      "best_epoch": 19,
+      "epochs_ran": 34,
+      "avg_epoch_sec": 3.182504323537133,
+      "trainable_params": 335457,
+      "attention_mean": {
+        "Length": 0.12440302968025208,
+        "Diameter": 0.12177060544490814,
+        "Height": 0.12554994225502014,
+        "Whole_weight": 0.12528574466705322,
+        "Shucked_weight": 0.13191057741641998,
+        "Viscera_weight": 0.12358228117227554,
+        "Shell_weight": 0.1288796216249466,
+        "Sex": 0.11861829459667206
+      },
+      "attention_sample_std": {
+        "Length": 0.0013123415410518646,
+        "Diameter": 0.0009944407502189279,
+        "Height": 0.000793301616795361,
+        "Whole_weight": 0.0012999330647289753,
+        "Shucked_weight": 0.001906319404952228,
+        "Viscera_weight": 0.0014887776924297214,
+        "Shell_weight": 0.0010006317170336843,
+        "Sex": 0.0012684722896665335
+      },
+      "permutation_delta_mse": {
+        "Length": 0.030699825286865212,
+        "Diameter": 0.010623061656951927,
+        "Height": 0.09171712398529053,
+        "Whole_weight": 0.6052777528762818,
+        "Shucked_weight": 1.173463773727417,
+        "Viscera_weight": 0.027080911397934004,
+        "Shell_weight": 0.8172226428985596,
+        "Sex": 0.025854444503784157
+      },
+      "permutation_base_mse": 0.4799870252609253
+    },
+    {
+      "fold": 2,
+      "test_mse": 0.4062398928774601,
+      "best_val_loss": 0.428391835792895,
+      "best_epoch": 20,
+      "epochs_ran": 35,
+      "avg_epoch_sec": 3.23930230858137,
+      "trainable_params": 335393,
+      "attention_mean": {
+        "Length": 0.12464284151792526,
+        "Diameter": 0.12136706709861755,
+        "Height": 0.12510521709918976,
+        "Whole_weight": 0.12422636151313782,
+        "Shucked_weight": 0.12956848740577698,
+        "Viscera_weight": 0.12367500364780426,
+        "Shell_weight": 0.1290789544582367,
+        "Sex": 0.12233609706163406
+      },
+      "attention_sample_std": {
+        "Length": 0.0019022413762286305,
+        "Diameter": 0.001101529924198985,
+        "Height": 0.001632079016417265,
+        "Whole_weight": 0.003075929591432214,
+        "Shucked_weight": 0.0036349580623209476,
+        "Viscera_weight": 0.0013753684470430017,
+        "Shell_weight": 0.001616220222786069,
+        "Sex": 0.0026089753955602646
+      },
+      "permutation_delta_mse": {
+        "Length": 0.032513827085494995,
+        "Diameter": 0.003065168857574463,
+        "Height": 0.07520132660865786,
+        "Whole_weight": 0.5277353584766388,
+        "Shucked_weight": 0.893327647447586,
+        "Viscera_weight": 0.022041463851928733,
+        "Shell_weight": 0.7789778769016267,
+        "Sex": 0.027514857053756725
+      },
+      "permutation_base_mse": 0.4062398374080658
+    },
+    {
+      "fold": 3,
+      "test_mse": 0.5274821755414951,
+      "best_val_loss": 0.5559725568968085,
+      "best_epoch": 24,
+      "epochs_ran": 39,
+      "avg_epoch_sec": 3.260107184616992,
+      "trainable_params": 335457,
+      "attention_mean": {
+        "Length": 0.12197889387607574,
+        "Diameter": 0.12092716991901398,
+        "Height": 0.1273149996995926,
+        "Whole_weight": 0.1261516660451889,
+        "Shucked_weight": 0.12558513879776,
+        "Viscera_weight": 0.12562429904937744,
+        "Shell_weight": 0.13067397475242615,
+        "Sex": 0.12174386531114578
+      },
+      "attention_sample_std": {
+        "Length": 0.0011814532335847616,
+        "Diameter": 0.0010777994757518172,
+        "Height": 0.0011007089633494616,
+        "Whole_weight": 0.0010210158070549369,
+        "Shucked_weight": 0.0009611859568394721,
+        "Viscera_weight": 0.0009563101921230555,
+        "Shell_weight": 0.003317607566714287,
+        "Sex": 0.003262941027060151
+      },
+      "permutation_delta_mse": {
+        "Length": 0.03151705265045168,
+        "Diameter": 0.0634942770004272,
+        "Height": 0.05884035825729372,
+        "Whole_weight": 0.3361485123634338,
+        "Shucked_weight": 0.7988937854766847,
+        "Viscera_weight": 0.02973705530166626,
+        "Shell_weight": 0.9431941747665404,
+        "Sex": 0.039535343647003174
+      },
+      "permutation_base_mse": 0.5274821519851685
+    },
+    {
+      "fold": 4,
+      "test_mse": 0.5072376913653163,
+      "best_val_loss": 0.41902540118526804,
+      "best_epoch": 50,
+      "epochs_ran": 65,
+      "avg_epoch_sec": 3.4459584000001016,
+      "trainable_params": 335393,
+      "attention_mean": {
+        "Length": 0.12034916132688522,
+        "Diameter": 0.1272582858800888,
+        "Height": 0.12355703115463257,
+        "Whole_weight": 0.1286037564277649,
+        "Shucked_weight": 0.12915374338626862,
+        "Viscera_weight": 0.1299157738685608,
+        "Shell_weight": 0.1268356293439865,
+        "Sex": 0.11432667076587677
+      },
+      "attention_sample_std": {
+        "Length": 0.002291253302246332,
+        "Diameter": 0.0013472697464749217,
+        "Height": 0.0028877248987555504,
+        "Whole_weight": 0.0022668796591460705,
+        "Shucked_weight": 0.0018046844052150846,
+        "Viscera_weight": 0.002607819391414523,
+        "Shell_weight": 0.0035388630349189043,
+        "Sex": 0.001832062378525734
+      },
+      "permutation_delta_mse": {
+        "Length": 0.02812438011169438,
+        "Diameter": 0.08387048244476314,
+        "Height": 0.053408038616180376,
+        "Whole_weight": 1.0405150294303893,
+        "Shucked_weight": 0.9319615960121155,
+        "Viscera_weight": 0.026818442344665572,
+        "Shell_weight": 0.48106129169464107,
+        "Sex": 0.02658998966217041
+      },
+      "permutation_base_mse": 0.5072377324104309
+    },
+    {
+      "fold": 5,
+      "test_mse": 0.3668258781204681,
+      "best_val_loss": 0.4644945654990249,
+      "best_epoch": 57,
+      "epochs_ran": 72,
+      "avg_epoch_sec": 3.205543731940755,
+      "trainable_params": 335457,
+      "attention_mean": {
+        "Length": 0.12272205203771591,
+        "Diameter": 0.1226012259721756,
+        "Height": 0.12398981302976608,
+        "Whole_weight": 0.12818512320518494,
+        "Shucked_weight": 0.1292019784450531,
+        "Viscera_weight": 0.1254764348268509,
+        "Shell_weight": 0.12686118483543396,
+        "Sex": 0.12096230685710907
+      },
+      "attention_sample_std": {
+        "Length": 0.001697260420769453,
+        "Diameter": 0.000974194030277431,
+        "Height": 0.0010196891380473971,
+        "Whole_weight": 0.0020919714588671923,
+        "Shucked_weight": 0.0026861305814236403,
+        "Viscera_weight": 0.002181052463129163,
+        "Shell_weight": 0.0027050815988332033,
+        "Sex": 0.004030347801744938
+      },
+      "permutation_delta_mse": {
+        "Length": 0.07166422605514527,
+        "Diameter": 0.11992212533950808,
+        "Height": 0.025167393684387196,
+        "Whole_weight": 1.0507637798786162,
+        "Shucked_weight": 1.4272842705249786,
+        "Viscera_weight": 0.04758293032646177,
+        "Shell_weight": 0.37516761422157285,
+        "Sex": 0.03244568705558776
+      },
+      "permutation_base_mse": 0.3668259084224701
+    }
+  ]
+}

@@ -110,6 +110,10 @@ Hasil eksekusi penuh pada `results/baseline_abalone.json` (RTX 3060 Laptop GPU, 
 | **Rata-rata** | **~2673 / 669 / 835** | **331.047** | — | — | **0.4579 ± 0.0625** | **3.21s** |
 | **Target Paper** | **2673 / 668 / 835** *(Hal. 13)* | **~331k** *(Hal. 21)* | — | — | **0.452 ± 0.043** *(Hal. 12)* | — |
 
+### Ringkasan Hasil Eksperimen 2 — RGAP (`results/exp2_rgap_abalone.json`)
+- **5-Fold Test MSE**: **`0.4576 ± 0.0612`** ($\Delta$ MSE = `-0.0003` vs baseline lokal, paired t-test `p = 0.8274`), **335.431** parameter (+4.384), rata-rata `3.27s/epoch`.
+- **Top Feature Importance** (korelasi Spearman antara *RGAP attention* dan *permutation importance* = **`0.81`**): `Shucked_weight` (`0.1291`), `Shell_weight` (`0.1285`), `Whole_weight` (`0.1265`), sedangkan `Sex` terendah (`0.1196`). Grafik tersimpan di `results/exp2_feature_importance.png`.
+
 ---
 
 ## Panduan & Standar Pull Request untuk Anggota (Eksperimen 1–4)
@@ -120,7 +124,7 @@ Agar setiap PR **tidak merusak baseline** (`DefaultMambularConfig` harus tetap `
 | :--- | :--- | :--- | :--- | :--- | :---: |
 | **Baseline** | Replikasi Paper Penuh | `train_abalone.py` | `results/baseline_abalone.json` | — *(jangan diubah default-nya)* | Selesai |
 | **Exp 1** | Embedding: Learnable PLR / Hybrid | `train_abalone_plr.py` | `results/exp1_plr_abalone.json` | `mambular/arch_utils/embedding_layer.py` | Menunggu PR |
-| **Exp 2** | Pooling: Residual Gated Attention (RGAP) | `train_abalone_rgap.py` | `results/exp2_rgap_abalone.json` | `mambular/arch_utils/pooling_layers.py`, `src/explain.py` | Kode siap |
+| **Exp 2** | Pooling: Residual Gated Attention (RGAP) | `train_abalone_rgap.py` | `results/exp2_rgap_abalone.json` | `mambular/arch_utils/pooling_layers.py`, `src/explain.py` | Selesai (`0.4576 ± 0.0612`) |
 | **Exp 3** | Mamba Block: Shared Bi-SSM + `K=J` | `train_abalone_bissm.py` | `results/exp3_bissm_abalone.json` | `mambular/arch_utils/mamba_arch.py` | Menunggu PR |
 | **Exp 4** | Interaction: Parallel CrossNet (DCN-v2) | `train_abalone_crossnet.py` | `results/exp4_crossnet_abalone.json` | `mambular/base_models/mambular.py` | Menunggu PR |
 

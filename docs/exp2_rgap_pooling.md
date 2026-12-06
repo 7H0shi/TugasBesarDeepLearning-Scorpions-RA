@@ -51,13 +51,13 @@ Output (di `results/`):
 - `exp2_feature_importance.csv` — tabel importance teragregasi (siap untuk laporan).
 - `exp2_feature_importance.png` — gambar: panel kiri bobot attention relatif terhadap uniform (1,0 = average pooling), panel kanan permutation importance.
 
-## Hasil (isi setelah menjalankan)
+## Hasil (terverifikasi pada GPU CUDA, `seed=42`)
 
 | | Test MSE (5-fold) | Parameter |
 |---|---|---|
 | Paper | 0,452 ± 0,043 | ~331k |
 | Baseline repo (avg) | 0,4579 ± 0,0625 | 331.047 |
-| **RGAP** | _…_ | _…_ |
+| **RGAP** | **0,4576 ± 0,0612** *(Δ = -0,0003; p = 0,8274)* | **335.431** *(+4.384)* |
 
 `train_abalone_rgap.py` mencetak selisih berpasangan per fold terhadap `results/baseline_abalone.json`. Karena std antar-fold baseline besar (~0,06), selisih kecil kemungkinan masih dalam rentang noise; laporkan juga selisih per fold, jangan hanya rata-rata.
 
