@@ -4,7 +4,8 @@ Implementasi kode **Mambular** (*pure PyTorch*) berdasarkan implementasi resmi [
 
 - **Judul Paper**: *Mambular: A Sequential Model for Tabular Deep Learning* (Anton Frederik Thielmann et al., 2024/2025)
 - **Link Paper (arXiv / DOI)**: https://arxiv.org/abs/2408.06291 | https://doi.org/10.48550/arXiv.2408.06291
-- **Dataset**: [UCI Abalone](https://archive.ics.uci.edu/dataset/1/abalone) (DOI: https://doi.org/10.24432/C55C7W) — 4.177 sampel, 8 fitur numerik + 1 fitur kategorikal (`Sex`), target regresi `Rings`.
+- **Dataset**: [UCI Abalone](https://archive.ics.uci.edu/dataset/1/abalone) (DOI: https://doi.org/10.24432/C55C7W) — 4.177 sampel, 7 fitur numerik + 1 fitur kategorikal (`Sex`), target regresi `Rings` (total 9 kolom).
+- **Peta Paper ke Kode**: Lihat [`PAPER_TO_CODE.md`](PAPER_TO_CODE.md) untuk pemetaan lengkap diagram, persamaan, bentuk tensor, dan protokol ke baris kode.
 - **Snapshot Baseline Murni**: Disimpan permanen pada Git tag `v1.0-baseline`.
 
 ---
@@ -83,6 +84,7 @@ TugasBesarDeepLearning-Scorpions-RA/
 │   ├── conftest.py                     # Konfigurasi path pytest
 │   ├── test_plr_embedding.py           # Unit test Eksperimen 1 (PLR) & kompatibilitas
 │   └── test_rgap_pooling.py            # 15 unit test (RGAP + parity baseline)
+├── PAPER_TO_CODE.md                    # Peta lengkap diagram & persamaan paper -> kode
 ├── compare_results.py                  # Tabel perbandingan otomatis Baseline & Exp 1–4 (+ paired t-test)
 ├── run_all_experiments.py              # Runner terpadu untuk menjalankan baseline & seluruh eksperimen
 ├── train_abalone.py                    # Entry point Baseline Mambular (5-fold CV)
