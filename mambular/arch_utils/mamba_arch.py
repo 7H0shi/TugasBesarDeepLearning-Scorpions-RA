@@ -189,6 +189,8 @@ class MambaBlock(nn.Module):
         BC_layer_norm=False,
     ):
         super().__init__()
+        if dt_rank == "auto":
+            dt_rank = math.ceil(d_model / 16)
         self.d_inner = d_model * expand_factor
         self.bidirectional = bidirectional
         # Exp 3: one SSM parameter set reused for the forward and the reversed pass.
