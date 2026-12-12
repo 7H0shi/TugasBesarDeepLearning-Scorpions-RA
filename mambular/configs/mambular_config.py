@@ -55,3 +55,7 @@ class DefaultMambularConfig:
     numerical_embedding_type: str = "linear"
     plr_n_frequencies: int = 32
     plr_sigma: float = 0.1
+    use_crossnet: bool = False
+    crossnet_layers: int = 2
+    crossnet_low_rank: Optional[int] = 32
+    crossnet_dropout: float = 0.0

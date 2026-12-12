@@ -1,0 +1,167 @@
+{
+  "experiment": "exp4_parallel_crossnet_dcnv2",
+  "dataset": "abalone",
+  "paper_target_mse_mean": 0.452,
+  "paper_target_mse_std": 0.043,
+  "device": "cpu",
+  "seed": 42,
+  "n_bins": 64,
+  "batch_size": 128,
+  "max_epochs": 200,
+  "patience": 15,
+  "use_crossnet": true,
+  "use_learnable_interaction": false,
+  "crossnet_layers": 2,
+  "crossnet_low_rank": 32,
+  "crossnet_dropout": 0.0,
+  "mean_test_mse": 0.46308078392738566,
+  "std_test_mse": 0.06094420739248353,
+  "mean_trainable_params": 398631,
+  "mean_crossnet_params": 67072,
+  "avg_epoch_sec": 33.0739876846384,
+  "comparison_with_baseline": {
+    "baseline_json": "results\\baseline_abalone.json",
+    "folds_compared": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "baseline_mean_test_mse": 0.4578992287046953,
+    "crossnet_mean_test_mse": 0.46308078392738566,
+    "mean_delta_mse_crossnet_minus_baseline": 0.005181555222690359,
+    "std_delta_mse": 0.005172617905566947,
+    "paired_t_test_pvalue": 0.115659355960246,
+    "per_fold_delta": {
+      "1": 0.011400713304583532,
+      "2": 0.011465225493508702,
+      "3": 0.0007520230230457781,
+      "4": -0.00016039545664536803,
+      "5": 0.0024502097489591534
+    },
+    "baseline_mean_params": 331047
+  },
+  "folds": [
+    {
+      "fold": 1,
+      "test_mse": 0.48942664023221394,
+      "best_val_loss": 0.3691824783302387,
+      "best_epoch": 22,
+      "epochs_ran": 37,
+      "avg_epoch_sec": 32.82755444864853,
+      "trainable_params": 398657,
+      "crossnet_stats": {
+        "crossnet_params": 67072,
+        "layer_norms": [
+          {
+            "layer": 1,
+            "weight_fro_norm": 10.764518737792969,
+            "bias_l2_norm": 0.08419062197208405
+          },
+          {
+            "layer": 2,
+            "weight_fro_norm": 10.725088119506836,
+            "bias_l2_norm": 0.08536680042743683
+          }
+        ]
+      }
+    },
+    {
+      "fold": 2,
+      "test_mse": 0.4163611471367795,
+      "best_val_loss": 0.43058203938117834,
+      "best_epoch": 26,
+      "epochs_ran": 41,
+      "avg_epoch_sec": 32.567418517072994,
+      "trainable_params": 398593,
+      "crossnet_stats": {
+        "crossnet_params": 67072,
+        "layer_norms": [
+          {
+            "layer": 1,
+            "weight_fro_norm": 10.771758079528809,
+            "bias_l2_norm": 0.08756538480520248
+          },
+          {
+            "layer": 2,
+            "weight_fro_norm": 10.677647590637207,
+            "bias_l2_norm": 0.08368761092424393
+          }
+        ]
+      }
+    },
+    {
+      "fold": 3,
+      "test_mse": 0.527984945788355,
+      "best_val_loss": 0.5660398908081967,
+      "best_epoch": 31,
+      "epochs_ran": 46,
+      "avg_epoch_sec": 33.1957911434789,
+      "trainable_params": 398657,
+      "crossnet_stats": {
+        "crossnet_params": 67072,
+        "layer_norms": [
+          {
+            "layer": 1,
+            "weight_fro_norm": 10.763238906860352,
+            "bias_l2_norm": 0.08971984684467316
+          },
+          {
+            "layer": 2,
+            "weight_fro_norm": 10.785792350769043,
+            "bias_l2_norm": 0.09276481717824936
+          }
+        ]
+      }
+    },
+    {
+      "fold": 4,
+      "test_mse": 0.5132383997568827,
+      "best_val_loss": 0.42214328469360535,
+      "best_epoch": 37,
+      "epochs_ran": 52,
+      "avg_epoch_sec": 33.98364210192281,
+      "trainable_params": 398593,
+      "crossnet_stats": {
+        "crossnet_params": 67072,
+        "layer_norms": [
+          {
+            "layer": 1,
+            "weight_fro_norm": 10.806486129760742,
+            "bias_l2_norm": 0.10095975548028946
+          },
+          {
+            "layer": 2,
+            "weight_fro_norm": 10.733613014221191,
+            "bias_l2_norm": 0.09736578166484833
+          }
+        ]
+      }
+    },
+    {
+      "fold": 5,
+      "test_mse": 0.3683927867226972,
+      "best_val_loss": 0.4643152462170976,
+      "best_epoch": 43,
+      "epochs_ran": 58,
+      "avg_epoch_sec": 32.79553221206879,
+      "trainable_params": 398657,
+      "crossnet_stats": {
+        "crossnet_params": 67072,
+        "layer_norms": [
+          {
+            "layer": 1,
+            "weight_fro_norm": 10.847248077392578,
+            "bias_l2_norm": 0.10260497033596039
+          },
+          {
+            "layer": 2,
+            "weight_fro_norm": 10.73348331451416,
+            "bias_l2_norm": 0.09192504733800888
+          }
+        ]
+      }
+    }
+  ]
+}

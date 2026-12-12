@@ -1,4 +1,5 @@
 import torch
+from ..arch_utils.crossnet import CrossNet
 from ..arch_utils.embedding_layer import EmbeddingLayer
 from ..arch_utils.mamba_arch import Mamba
 from ..arch_utils.mlp_utils import MLP
@@ -23,6 +24,14 @@ NORM_MAP = {
     "GroupNorm": GroupNorm,
     "LearnableLayerScaling": LearnableLayerScaling,
 }
+
+
+def _build_norm(norm_name: str, norm_cls, dim: int, eps: float):
+    if norm_name == "GroupNorm":
+        return GroupNorm(1, dim, eps=eps)
+    if norm_name == "LearnableLayerScaling":
+        return LearnableLayerScaling(dim)
+    return norm_cls(dim, eps=eps)
 
 
 class Mambular(BaseModel):
@@ -63,14 +72,26 @@ class Mambular(BaseModel):
         layer_norm_eps = self.hparams.get("layer_norm_eps", config.layer_norm_eps)
 
         # Exp 3: K = J. J = number of feature tokens (+1 if a [CLS] token is appended).
-        use_cls_for_kernel = self.pooling_method == "cls" or self.hparams.get(
+        use_cls = self.pooling_method == "cls" or self.hparams.get(
             "use_cls", config.use_cls
         )
-        seq_len = len(num_feature_info) + len(cat_feature_info) + int(use_cls_for_kernel)
+        self.use_cls = use_cls
+        seq_len = len(num_feature_info) + len(cat_feature_info) + int(use_cls)
         if self.hparams.get("full_sequence_kernel", config.full_sequence_kernel):
             d_conv = seq_len
         else:
             d_conv = self.hparams.get("d_conv", config.d_conv)
+
+        self.use_crossnet = self.hparams.get(
+            "use_crossnet", getattr(config, "use_crossnet", False)
+        )
+        use_learnable_interaction = (
+            False
+            if self.use_crossnet
+            else self.hparams.get(
+                "use_learnable_interaction", config.use_learnable_interaction
+            )
+        )
 
         self.mamba = Mamba(
             d_model=d_model,
@@ -93,9 +114,7 @@ class Mambular(BaseModel):
             share_bidirectional_weights=self.hparams.get(
                 "share_bidirectional_weights", config.share_bidirectional_weights
             ),
-            use_learnable_interaction=self.hparams.get(
-                "use_learnable_interaction", config.use_learnable_interaction
-            ),
+            use_learnable_interaction=use_learnable_interaction,
             AD_weight_decay=self.hparams.get(
                 "AD_weight_decay", config.AD_weight_decay
             ),
@@ -103,17 +122,7 @@ class Mambular(BaseModel):
             layer_norm_eps=layer_norm_eps,
         )
 
-        if norm_name == "GroupNorm":
-            self.norm_f = GroupNorm(1, d_model, eps=layer_norm_eps)
-        elif norm_name == "LearnableLayerScaling":
-            self.norm_f = LearnableLayerScaling(d_model)
-        else:
-            self.norm_f = norm_cls(d_model, eps=layer_norm_eps)
-
-        use_cls = self.pooling_method == "cls" or self.hparams.get(
-            "use_cls", config.use_cls
-        )
-        self.use_cls = use_cls
+        self.norm_f = _build_norm(norm_name, norm_cls, d_model, layer_norm_eps)
 
         self.embedding_layer = EmbeddingLayer(
             num_feature_info=num_feature_info,
@@ -143,8 +152,12 @@ class Mambular(BaseModel):
             ),
         )
 
+        n_tokens = self.embedding_layer.seq_len + (1 if use_cls else 0)
+        cross_input_dim = n_tokens * d_model
+        head_input_dim = d_model + cross_input_dim if self.use_crossnet else d_model
+
         self.tabular_head = MLP(
-            d_model,
+            head_input_dim,
             hidden_units_list=self.hparams.get(
                 "head_layer_sizes", config.head_layer_sizes
             ),
@@ -172,14 +185,35 @@ class Mambular(BaseModel):
                 ),
             )
 
+        # Experiment 4: Parallel CrossNet (DCN-v2) for explicit multiplicative
+        # non-linear feature interactions replacing simple linear interaction (zW).
+        if self.use_crossnet:
+            self.crossnet = CrossNet(
+                input_dim=cross_input_dim,
+                num_layers=self.hparams.get(
+                    "crossnet_layers", getattr(config, "crossnet_layers", 2)
+                ),
+                low_rank=self.hparams.get(
+                    "crossnet_low_rank", getattr(config, "crossnet_low_rank", 32)
+                ),
+                dropout=self.hparams.get(
+                    "crossnet_dropout", getattr(config, "crossnet_dropout", 0.0)
+                ),
+            )
+            self.cross_norm = _build_norm(
+                norm_name, norm_cls, cross_input_dim, layer_norm_eps
+            )
+
     def forward(self, num_features, cat_features, return_attention=False):
         if return_attention and self.pooling_method != "rgap":
             raise ValueError("return_attention=True requires pooling_method='rgap'")
 
-        x = self.embedding_layer(num_features, cat_features)
+        x_emb = self.embedding_layer(num_features, cat_features)
 
         if self.shuffle_embeddings:
-            x = x[:, self.perm, :]
+            x = x_emb[:, self.perm, :]
+        else:
+            x = x_emb
 
         x = self.mamba(x)
 
@@ -201,6 +235,11 @@ class Mambular(BaseModel):
             raise ValueError(f"Invalid pooling method: {self.pooling_method}")
 
         x = self.norm_f(x)
+        if self.use_crossnet:
+            x_cross = self.crossnet(x_emb.reshape(x_emb.size(0), -1))
+            x_cross = self.cross_norm(x_cross)
+            x = torch.cat([x, x_cross], dim=-1)
+
         out = self.tabular_head(x)
         if return_attention:
             return out, attn

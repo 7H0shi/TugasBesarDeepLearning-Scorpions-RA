@@ -1,3 +1,4 @@
+from .crossnet import CrossLayerV2, CrossNet
 from .embedding_layer import EmbeddingLayer, OneHotEncoding, PeriodicEmbedding
 from .mamba_arch import LearnableFeatureInteraction, Mamba, MambaBlock, ResidualBlock
 from .mlp_utils import Linear_block, Linear_skip_block, MLP
@@ -12,6 +13,8 @@ from .normalization_layers import (
 )
 
 __all__ = [
+    "CrossLayerV2",
+    "CrossNet",
     "EmbeddingLayer",
     "OneHotEncoding",
     "PeriodicEmbedding",

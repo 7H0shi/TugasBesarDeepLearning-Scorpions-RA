@@ -56,6 +56,7 @@ TugasBesarDeepLearning-Scorpions-RA/
 │   └── exp2_rgap_pooling.md            # Dokumentasi desain & catatan Eksperimen 2 (RGAP)
 ├── mambular/
 │   ├── arch_utils/
+│   │   ├── crossnet.py                 # CrossLayerV2 & CrossNet DCN-v2 (Eksperimen 4)
 │   │   ├── embedding_layer.py          # Embedding numerik (Linear/PLE & PeriodicEmbedding/PLR) & kategorikal
 │   │   ├── mamba_arch.py               # Mamba, ResidualBlock, MambaBlock, selective_scan_seq (+ Shared Bi-SSM Exp 3)
 │   │   ├── mlp_utils.py                # Tabular head (single linear layer sesuai paper)
@@ -76,7 +77,8 @@ TugasBesarDeepLearning-Scorpions-RA/
 │   ├── exp2_rgap_abalone.json          # Hasil Eksperimen 2 (RGAP) 5-fold CV
 │   ├── exp2_feature_importance.csv     # Tabel importance Eksperimen 2
 │   ├── exp2_feature_importance.png     # Grafik feature importance Eksperimen 2
-│   └── exp3_bissm_abalone.json         # Hasil Eksperimen 3 (Shared Bi-SSM + K=J) 5-fold CV
+│   ├── exp3_bissm_abalone.json         # Hasil Eksperimen 3 (Shared Bi-SSM + K=J) 5-fold CV
+│   └── exp4_crossnet_abalone.json      # Hasil Eksperimen 4 (Parallel CrossNet DCN-v2) 5-fold CV
 ├── src/
 │   ├── data.py                         # 5-fold CV split, standardisasi target y, Preprocessor
 │   ├── explain.py                      # Ekstraksi bobot attention, permutation importance & plot (Exp 2)
@@ -84,6 +86,7 @@ TugasBesarDeepLearning-Scorpions-RA/
 ├── tests/
 │   ├── conftest.py                     # Konfigurasi path pytest
 │   ├── test_bissm.py                   # 6 unit test Eksperimen 3 (Shared Bi-SSM + K=J)
+│   ├── test_crossnet.py                # 5 unit test Eksperimen 4 (Parallel CrossNet DCN-v2)
 │   ├── test_plr_embedding.py           # Unit test Eksperimen 1 (PLR) & kompatibilitas
 │   └── test_rgap_pooling.py            # 15 unit test (RGAP + parity baseline)
 ├── PAPER_TO_CODE.md                    # Peta lengkap diagram & persamaan paper -> kode
@@ -93,6 +96,7 @@ TugasBesarDeepLearning-Scorpions-RA/
 ├── train_abalone_plr.py                # Entry point Eksperimen 1: Learnable Periodic Embedding (PLR)
 ├── train_abalone_rgap.py               # Entry point Eksperimen 2: RGAP + Feature Importance
 ├── train_abalone_bissm.py              # Entry point Eksperimen 3: Weight-Shared Bi-SSM + K=J
+├── train_abalone_crossnet.py           # Entry point Eksperimen 4: Parallel CrossNet (DCN-v2)
 └── requirements.txt
 ```
 
@@ -134,6 +138,10 @@ Hasil eksekusi penuh pada `results/baseline_abalone.json` (RTX 3060 Laptop GPU, 
 - **5-Fold Test MSE**: **`0.4631 ± 0.0671`** ($\Delta$ MSE = `+0.0052` vs baseline lokal, paired t-test `p = 0.1384`), **333.095** parameter (+2.048 dari pelebaran `d_conv` `4 → 8`), rata-rata `7.69s/epoch`.
 - Per fold (1–5): `0.4808`, `0.4025`, `0.5376`, `0.5264`, `0.3683`. Pembagian bobot dua arah menjaga jumlah parameter tetap efisien dibanding Bi-Mambular penuh, namun belum menurunkan MSE dibanding baseline pada Abalone.
 
+### Ringkasan Hasil Eksperimen 4 — Parallel CrossNet (DCN-v2) (`results/exp4_crossnet_abalone.json`)
+- **5-Fold Test MSE**: **`0.4631 ± 0.0609`** ($\Delta$ MSE = `+0.0052` vs baseline lokal, paired t-test `p = 0.1157`), **398.631** parameter (+67.584 total; cabang CrossNet low-rank `67.072` parameter), rata-rata `33.07s/epoch` (CPU).
+- Per fold (1–5): `0.4894`, `0.4164`, `0.5280`, `0.5132`, `0.3684`. Interaksi fitur multiplikatif eksplisit berjalan stabil dengan sedikit perbaikan pada fold 4 (`-0.0002`), namun secara rata-rata belum melampaui baseline pada Abalone.
+
 ---
 
 ## Panduan & Standar Pull Request untuk Anggota (Eksperimen 1–4)
@@ -146,6 +154,6 @@ Agar setiap PR **tidak merusak baseline** (`DefaultMambularConfig` harus tetap `
 | **Exp 1** | Embedding: Learnable PLR / Hybrid | `train_abalone_plr.py` | `results/exp1_plr_abalone.json` | `mambular/arch_utils/embedding_layer.py` | Selesai (`0.4280 ± 0.0630`) |
 | **Exp 2** | Pooling: Residual Gated Attention (RGAP) | `train_abalone_rgap.py` | `results/exp2_rgap_abalone.json` | `mambular/arch_utils/pooling_layers.py`, `src/explain.py` | Selesai (`0.4576 ± 0.0612`) |
 | **Exp 3** | Mamba Block: Shared Bi-SSM + `K=J` | `train_abalone_bissm.py` | `results/exp3_bissm_abalone.json` | `mambular/arch_utils/mamba_arch.py` | Selesai (`0.4631 ± 0.0671`) |
-| **Exp 4** | Interaction: Parallel CrossNet (DCN-v2) | `train_abalone_crossnet.py` | `results/exp4_crossnet_abalone.json` | `mambular/base_models/mambular.py` | Menunggu PR |
+| **Exp 4** | Interaction: Parallel CrossNet (DCN-v2) | `train_abalone_crossnet.py` | `results/exp4_crossnet_abalone.json` | `mambular/base_models/mambular.py`, `mambular/arch_utils/crossnet.py` | Selesai (`0.4631 ± 0.0609`) |
 
 > **Penting saat membuat PR**: Jangan gunakan *"Add files via upload"* di folder root web GitHub untuk file yang seharusnya berada di dalam `mambular/`, `src/`, `tests/`, atau `docs/`. Gunakan `git clone` / `git push` atau upload langsung di dalam subfolder masing-masing agar struktur paket tidak rusak.
