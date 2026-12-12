@@ -62,12 +62,22 @@ class Mambular(BaseModel):
         norm_cls = NORM_MAP[norm_name]
         layer_norm_eps = self.hparams.get("layer_norm_eps", config.layer_norm_eps)
 
+        # Exp 3: K = J. J = number of feature tokens (+1 if a [CLS] token is appended).
+        use_cls_for_kernel = self.pooling_method == "cls" or self.hparams.get(
+            "use_cls", config.use_cls
+        )
+        seq_len = len(num_feature_info) + len(cat_feature_info) + int(use_cls_for_kernel)
+        if self.hparams.get("full_sequence_kernel", config.full_sequence_kernel):
+            d_conv = seq_len
+        else:
+            d_conv = self.hparams.get("d_conv", config.d_conv)
+
         self.mamba = Mamba(
             d_model=d_model,
             n_layers=self.hparams.get("n_layers", config.n_layers),
             expand_factor=self.hparams.get("expand_factor", config.expand_factor),
             bias=self.hparams.get("bias", config.bias),
-            d_conv=self.hparams.get("d_conv", config.d_conv),
+            d_conv=d_conv,
             conv_bias=self.hparams.get("conv_bias", config.conv_bias),
             dropout=self.hparams.get("dropout", config.dropout),
             dt_rank=self.hparams.get("dt_rank", config.dt_rank),
@@ -80,6 +90,9 @@ class Mambular(BaseModel):
             norm=norm_cls,
             activation=self.hparams.get("activation", config.activation),
             bidirectional=self.hparams.get("bidirectional", config.bidirectional),
+            share_bidirectional_weights=self.hparams.get(
+                "share_bidirectional_weights", config.share_bidirectional_weights
+            ),
             use_learnable_interaction=self.hparams.get(
                 "use_learnable_interaction", config.use_learnable_interaction
             ),

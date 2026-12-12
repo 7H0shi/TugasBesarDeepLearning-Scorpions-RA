@@ -40,6 +40,10 @@ class DefaultMambularConfig:
     pooling_method: str = "avg"
     pooling_attn_dim: Optional[int] = None
     bidirectional: bool = False
+    # Exp 3: reuse ONE SSM parameter set for the forward and reversed pass
+    share_bidirectional_weights: bool = False
+    # Exp 3: conv1d kernel K = J (number of feature tokens) instead of d_conv
+    full_sequence_kernel: bool = False
     use_learnable_interaction: bool = False
     use_cls: bool = False
     shuffle_embeddings: bool = False
