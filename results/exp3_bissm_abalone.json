@@ -1,0 +1,65 @@
+{
+  "dataset": "abalone",
+  "experiment": "exp3",
+  "variant": "full",
+  "bidirectional": true,
+  "share_bidirectional_weights": true,
+  "full_sequence_kernel": true,
+  "shuffle_embeddings": false,
+  "device": "cuda",
+  "seed": 42,
+  "n_bins": 64,
+  "batch_size": 128,
+  "max_epochs": 200,
+  "patience": 15,
+  "mean_test_mse": 0.4631172366008798,
+  "std_test_mse": 0.06713537223644972,
+  "mean_trainable_params": 333095,
+  "folds": [
+    {
+      "fold": 1,
+      "test_mse": 0.48078847958140397,
+      "best_val_loss": 0.36881215618686647,
+      "best_epoch": 26,
+      "epochs_ran": 41,
+      "avg_epoch_sec": 7.688286625999863,
+      "trainable_params": 333121
+    },
+    {
+      "fold": 2,
+      "test_mse": 0.4024900294947282,
+      "best_val_loss": 0.43215621355224976,
+      "best_epoch": 22,
+      "epochs_ran": 37,
+      "avg_epoch_sec": 7.682092327756854,
+      "trainable_params": 333057
+    },
+    {
+      "fold": 3,
+      "test_mse": 0.5376344486624894,
+      "best_val_loss": 0.5694915703059312,
+      "best_epoch": 25,
+      "epochs_ran": 40,
+      "avg_epoch_sec": 7.687300730974949,
+      "trainable_params": 333121
+    },
+    {
+      "fold": 4,
+      "test_mse": 0.5263840315584651,
+      "best_val_loss": 0.42309292050576885,
+      "best_epoch": 49,
+      "epochs_ran": 64,
+      "avg_epoch_sec": 7.687616740499976,
+      "trainable_params": 333057
+    },
+    {
+      "fold": 5,
+      "test_mse": 0.36828919370731195,
+      "best_val_loss": 0.46265644592376387,
+      "best_epoch": 38,
+      "epochs_ran": 53,
+      "avg_epoch_sec": 7.688510595264302,
+      "trainable_params": 333121
+    }
+  ]
+}
