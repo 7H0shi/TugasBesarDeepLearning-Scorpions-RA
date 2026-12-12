@@ -13,6 +13,8 @@ Dokumen ini memetakan setiap diagram, persamaan matematis, dan protokol eksperim
   - **Replikasi Baseline Lokal** (`train_abalone.py`): **`0.4579 ± 0.0625`** (**capaian `98,7%` ≥ 95%**), **`331,047`** parameter
   - **Eksperimen 1 — PLR** (`train_abalone_plr.py`): **`0.4280 ± 0.0630`** ($\Delta = -0.0299$, `p = 0.0105`), **`332,641`** parameter
   - **Eksperimen 2 — RGAP** (`train_abalone_rgap.py`): **`0.4576 ± 0.0612`** ($\Delta = -0.0003$, Spearman `0.81`), **`335,431`** parameter
+  - **Eksperimen 3 — Shared Bi-SSM + `K=J`** (`train_abalone_bissm.py`): **`0.4631 ± 0.0671`** ($\Delta = +0.0052$, `p = 0.1384`), **`333,095`** parameter
+  - **Eksperimen 4 — Parallel CrossNet (DCN-v2)** (`train_abalone_crossnet.py`): **`0.4631 ± 0.0609`** ($\Delta = +0.0052$, `p = 0.1157`), **`398,631`** parameter
 
 ---
 
@@ -89,4 +91,6 @@ Untuk batch size `N = 128`, jumlah fitur `J = 8` (`7` numerik + `1` kategorikal 
 | :--- | :--- | :--- |
 | **Exp 1 — Learnable Periodic Embedding (PLR)** | Mengganti *frozen* PLE berbasis *decision tree* dengan modul neural `PeriodicEmbedding`: $\text{SiLU}(\mathbf{W}[\sin(2\pi \mathbf{c}x), \cos(2\pi \mathbf{c}x)] + \mathbf{b})$ berfrekuensi *learnable* (`n_freq=32`, dimensi setara PLE 64). | `mambular/arch_utils/embedding_layer.py` (`PeriodicEmbedding` `L15–L47`), `train_abalone_plr.py`, `results/exp1_plr_abalone.json`, `docs/exp1_plr_embedding.md` |
 | **Exp 2 — Residual Gated Attention Pooling (RGAP)** | Mengganti `torch.mean` dengan `ResidualGatedAttentionPooling` ($\alpha_j = \text{softmax}(\mathbf{w}^\top(\tanh(\mathbf{V}\hat{\mathbf{h}}_j)\odot\sigma(\mathbf{U}\hat{\mathbf{h}}_j)))$, $\text{out} = \bar{\mathbf{h}} + \mathbf{g}\odot\sum \alpha_j \mathbf{h}_j$) untuk interpretabilitas bobot fitur. | `mambular/arch_utils/pooling_layers.py` (`L5–L66`), `mambular/base_models/mambular.py` (`L180–L185`), `src/explain.py`, `train_abalone_rgap.py`, `results/exp2_*`, `docs/exp2_rgap_pooling.md` |
+| **Exp 3 — Weight-Shared Bi-SSM + Full Kernel `K=J`** | Memperlebar kernel `conv1d` menjadi `K = J = 8` (`full_sequence_kernel=True`) dan menjalankan arah maju + terbalik memakai satu set bobot SSM bersama (`y_fwd + flip(y_bwd)`) agar *flip-equivariant* tanpa menggandakan parameter 2×. | `mambular/arch_utils/mamba_arch.py` (`_conv_act_ssm`, `_forward_shared_bidirectional`), `mambular/base_models/mambular.py`, `train_abalone_bissm.py`, `results/exp3_bissm_abalone.json`, `tests/test_bissm.py` |
+| **Exp 4 — Parallel CrossNet (DCN-v2)** | Menambahkan cabang paralel 2-layer *low-rank* CrossNet ($\mathbf{x}_{l+1} = \mathbf{x}_0 \odot (\mathbf{U}_l(\mathbf{V}_l^\top \mathbf{x}_l) + \mathbf{b}_l) + \mathbf{x}_l$, `r=32`) berdampingan dengan Mamba untuk interaksi multiplikatif eksplisit lalu digabung sebelum `tabular_head`. | `mambular/arch_utils/crossnet.py` (`CrossLayerV2`, `CrossNet`), `mambular/base_models/mambular.py`, `train_abalone_crossnet.py`, `results/exp4_crossnet_abalone.json`, `tests/test_crossnet.py` |
 | **Runner & Evaluator Terpadu** | Menjalankan seluruh eksperimen secara konsisten & menghitung $\Delta$ MSE + *paired t-test* antar-5 fold. | `run_all_experiments.py`, `compare_results.py`, `tests/` |
