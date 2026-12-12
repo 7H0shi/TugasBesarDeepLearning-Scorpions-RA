@@ -38,6 +38,7 @@ class Mamba(nn.Module):
         norm=RMSNorm,
         activation=F.silu,
         bidirectional=False,
+        share_bidirectional_weights=False,
         use_learnable_interaction=False,
         layer_norm_eps=1e-05,
         AD_weight_decay=False,
@@ -63,6 +64,7 @@ class Mamba(nn.Module):
                     norm=norm,
                     activation=activation,
                     bidirectional=bidirectional,
+                    share_bidirectional_weights=share_bidirectional_weights,
                     use_learnable_interaction=use_learnable_interaction,
                     layer_norm_eps=layer_norm_eps,
                     AD_weight_decay=AD_weight_decay,
@@ -108,6 +110,7 @@ class ResidualBlock(nn.Module):
         norm=RMSNorm,
         activation=F.silu,
         bidirectional=False,
+        share_bidirectional_weights=False,
         use_learnable_interaction=False,
         layer_norm_eps=1e-05,
         AD_weight_decay=False,
@@ -147,6 +150,7 @@ class ResidualBlock(nn.Module):
             dt_init_floor=dt_init_floor,
             activation=activation,
             bidirectional=bidirectional,
+            share_bidirectional_weights=share_bidirectional_weights,
             use_learnable_interaction=use_learnable_interaction,
             layer_norm_eps=layer_norm_eps,
             AD_weight_decay=AD_weight_decay,
@@ -178,6 +182,7 @@ class MambaBlock(nn.Module):
         dt_init_floor=1e-04,
         activation=F.silu,
         bidirectional=False,
+        share_bidirectional_weights=False,
         use_learnable_interaction=False,
         layer_norm_eps=1e-05,
         AD_weight_decay=False,
@@ -186,10 +191,14 @@ class MambaBlock(nn.Module):
         super().__init__()
         self.d_inner = d_model * expand_factor
         self.bidirectional = bidirectional
+        # Exp 3: one SSM parameter set reused for the forward and the reversed pass.
+        self.share_bidirectional_weights = bidirectional and share_bidirectional_weights
+        # separate (paper-style) backward parameters exist only when not shared
+        self.separate_bwd = bidirectional and not share_bidirectional_weights
         self.use_learnable_interaction = use_learnable_interaction
 
         self.in_proj_fwd = nn.Linear(d_model, 2 * self.d_inner, bias=bias)
-        if self.bidirectional:
+        if self.separate_bwd:
             self.in_proj_bwd = nn.Linear(d_model, 2 * self.d_inner, bias=bias)
 
         self.conv1d_fwd = nn.Conv1d(
@@ -200,7 +209,7 @@ class MambaBlock(nn.Module):
             groups=self.d_inner,
             padding=d_conv - 1,
         )
-        if self.bidirectional:
+        if self.separate_bwd:
             self.conv1d_bwd = nn.Conv1d(
                 in_channels=self.d_inner,
                 out_channels=self.d_inner,
@@ -217,21 +226,21 @@ class MambaBlock(nn.Module):
             self.learnable_interaction = LearnableFeatureInteraction(self.d_inner)
 
         self.x_proj_fwd = nn.Linear(self.d_inner, dt_rank + 2 * d_state, bias=False)
-        if self.bidirectional:
+        if self.separate_bwd:
             self.x_proj_bwd = nn.Linear(self.d_inner, dt_rank + 2 * d_state, bias=False)
 
         self.dt_proj_fwd = nn.Linear(dt_rank, self.d_inner, bias=True)
-        if self.bidirectional:
+        if self.separate_bwd:
             self.dt_proj_bwd = nn.Linear(dt_rank, self.d_inner, bias=True)
 
         dt_init_std = dt_rank**-0.5 * dt_scale
         if dt_init == "constant":
             nn.init.constant_(self.dt_proj_fwd.weight, dt_init_std)
-            if self.bidirectional:
+            if self.separate_bwd:
                 nn.init.constant_(self.dt_proj_bwd.weight, dt_init_std)
         elif dt_init == "random":
             nn.init.uniform_(self.dt_proj_fwd.weight, -dt_init_std, dt_init_std)
-            if self.bidirectional:
+            if self.separate_bwd:
                 nn.init.uniform_(self.dt_proj_bwd.weight, -dt_init_std, dt_init_std)
         else:
             raise NotImplementedError(f"Unsupported dt_init: {dt_init}")
@@ -244,7 +253,7 @@ class MambaBlock(nn.Module):
         with torch.no_grad():
             self.dt_proj_fwd.bias.copy_(inv_dt_fwd)
 
-        if self.bidirectional:
+        if self.separate_bwd:
             dt_bwd = torch.exp(
                 torch.rand(self.d_inner) * (math.log(dt_max) - math.log(dt_min))
                 + math.log(dt_min)
@@ -257,14 +266,14 @@ class MambaBlock(nn.Module):
         self.A_log_fwd = nn.Parameter(torch.log(A))
         self.D_fwd = nn.Parameter(torch.ones(self.d_inner))
 
-        if self.bidirectional:
+        if self.separate_bwd:
             self.A_log_bwd = nn.Parameter(torch.log(A))
             self.D_bwd = nn.Parameter(torch.ones(self.d_inner))
 
         if not AD_weight_decay:
             self.A_log_fwd._no_weight_decay = True
             self.D_fwd._no_weight_decay = True
-            if self.bidirectional:
+            if self.separate_bwd:
                 self.A_log_bwd._no_weight_decay = True
                 self.D_bwd._no_weight_decay = True
 
@@ -281,7 +290,46 @@ class MambaBlock(nn.Module):
             self.B_layernorm = None
             self.C_layernorm = None
 
+    def _conv_act_ssm(self, x_in):
+        """conv1d -> (interaction) -> activation -> dropout -> SSM, on one direction.
+
+        Uses ONLY the forward parameter set (conv1d_fwd, x_proj_fwd, dt_proj_fwd,
+        A_log_fwd, D_fwd). The shared bidirectional mode calls it twice, so the
+        reversed pass reuses exactly the same weights.
+        """
+        L = x_in.shape[1]
+        h = x_in.transpose(1, 2)
+        h = self.conv1d_fwd(h)[:, :, :L]  # causal conv (padding = K - 1, cut to L)
+        h = h.transpose(1, 2)
+        if self.use_learnable_interaction:
+            h = self.learnable_interaction(h)
+        h = self.activation(h)
+        h = self.dropout(h)
+        return self.ssm(h, forward=True)
+
+    def _forward_shared_bidirectional(self, x):
+        """Experiment 3: weight-shared bidirectional pass.
+
+        The sequence is reversed BEFORE the conv, so in the backward pass both the
+        conv (kernel K=J) and the SSM scan look at the "future" features. Because
+        every parameter is reused and in_proj / out_proj / gating are position-wise,
+        the block is flip-equivariant: block(flip(x)) == flip(block(x)).
+        """
+        xz = self.in_proj_fwd(x)
+        x_in, z = xz.chunk(2, dim=-1)
+
+        y_fwd = self._conv_act_ssm(x_in)
+        y_bwd = self._conv_act_ssm(torch.flip(x_in, [1]))
+        y = y_fwd + torch.flip(y_bwd, [1])  # sum, same merge as the paper-style bi
+
+        z = self.activation(z)
+        z = self.dropout(z)
+        return self.out_proj(y * z)
+
     def forward(self, x):
+        if self.share_bidirectional_weights:
+            return self._forward_shared_bidirectional(x)
+
         _, L, _ = x.shape
 
         xz_fwd = self.in_proj_fwd(x)
