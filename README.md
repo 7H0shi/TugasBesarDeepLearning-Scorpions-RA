@@ -6,6 +6,8 @@ Implementasi kode **Mambular** (*pure PyTorch*) berdasarkan implementasi resmi [
 - **Link Paper (arXiv / DOI)**: https://arxiv.org/abs/2408.06291 | https://doi.org/10.48550/arXiv.2408.06291
 - **Dataset**: [UCI Abalone](https://archive.ics.uci.edu/dataset/1/abalone) (DOI: https://doi.org/10.24432/C55C7W) — 4.177 sampel, 7 fitur numerik + 1 fitur kategorikal (`Sex`), target regresi `Rings` (total 9 kolom).
 - **Peta Paper ke Kode**: Lihat [`PAPER_TO_CODE.md`](PAPER_TO_CODE.md) untuk pemetaan lengkap diagram, persamaan, bentuk tensor, dan protokol ke baris kode.
+- **Video Presentasi (YouTube)**: https://youtu.be/n94iDx_mGB8
+- **Laporan IEEE (PDF)**: [`docs/Laporan_IEEE_Mambular_Abalone.pdf`](docs/Laporan_IEEE_Mambular_Abalone.pdf)
 - **Snapshot Baseline Murni**: Disimpan permanen pada Git tag `v1.0-baseline`.
 
 ---
@@ -52,6 +54,7 @@ TugasBesarDeepLearning-Scorpions-RA/
 ├── data/
 │   └── abalone.csv                     # Dataset UCI Abalone (4.177 baris, 9 kolom)
 ├── docs/
+│   ├── Laporan_IEEE_Mambular_Abalone.pdf # Laporan Tugas Besar format IEEE (PDF)
 │   ├── exp1_plr_embedding.md             # Dokumentasi desain & hasil Eksperimen 1 (PLR)
 │   └── exp2_rgap_pooling.md            # Dokumentasi desain & catatan Eksperimen 2 (RGAP)
 ├── mambular/
